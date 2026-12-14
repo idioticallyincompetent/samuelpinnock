@@ -1,0 +1,2 @@
+/index-en.html /work/index-en.html 301
+/posts/* /work/posts/:splat 301
