@@ -4,10 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
+<script>
+  try {
+    var t = localStorage.getItem('theme');
+    document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  } catch (e) { document.documentElement.dataset.theme = 'dark'; }
+</script>
 <title>Meditations — Samuel W. Pinnock</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="work/css/main.css">
+<link rel="stylesheet" href="css/main.css">
 <style>
   .med { --beam: var(--accent, #4fd1c5); --dim: var(--text-dim, #8a93a0);
          box-sizing: border-box; max-width: 680px; min-height: 100vh; margin: 0 auto;
@@ -43,13 +49,18 @@
   .med-list a { display: flex; gap: 16px; padding: 8px 0; color: inherit; text-decoration: none; border-bottom: 1px solid rgba(128,128,128,.15); }
   .med-list a:hover, .med-list a[aria-current] { color: var(--beam); }
 
+  .med-top { display: flex; justify-content: space-between; align-items: center; }
+  .med #theme { border: 0; padding: 4px; color: var(--dim); }
+  :root[data-theme="light"] { color-scheme: light; --accent: #0f766e; --text-dim: #57606a; }
+  :root[data-theme="light"] body { background: #fafaf7; color: #1f2328; }
+
   @media (prefers-reduced-motion: reduce) { #stage.enter { animation: none; } .med-beam i { transition: none; } }
 </style>
 </head>
 <body>
 
 <main class="med">
-  <div class="med-label">Meditations</div>
+  <div class="med-top"><div class="med-label">Meditations</div><button id="theme" type="button"></button></div>
   <div class="med-beam" aria-hidden="true"><i id="beam"></i></div>
 
   <article id="stage" aria-live="polite">
@@ -73,6 +84,15 @@
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+const themeBtn = document.getElementById('theme');
+function labelTheme() { themeBtn.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light' : 'Dark'; }
+themeBtn.onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('theme', next); } catch {}
+  labelTheme();
+};
+labelTheme();
 let posts = [];   // newest first
 let current = -1;
 

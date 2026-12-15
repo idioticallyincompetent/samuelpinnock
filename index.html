@@ -3,11 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+  try {
+    var t = localStorage.getItem('theme');
+    document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  } catch (e) { document.documentElement.dataset.theme = 'dark'; }
+</script>
 <title>Samuel W. Pinnock</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=IBM+Plex+Sans:wght@400&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
   :root { --bg: #0d1117; --ink: #e6edf3; --dim: #8b949e; --line: #252c35; --beam: #4fd1c5; }
+  :root[data-theme="light"] { color-scheme: light; --bg: #fafaf7; --ink: #1f2328; --dim: #57606a; --line: #d8dee4; --beam: #0f766e; }
+  header #theme { margin-left: 16px; }
   * { box-sizing: border-box; margin: 0; }
   body { background: var(--bg); color: var(--ink); font: 17px/1.7 'IBM Plex Sans', sans-serif; }
   .wrap { max-width: 760px; min-height: 100vh; min-height: 100svh; margin: 0 auto; padding: 32px 24px;
@@ -32,7 +40,7 @@
 <div class="wrap">
   <header>
     <div>samuelpinnock.com</div>
-    <div><button data-set="en">EN</button>/<button data-set="de">DE</button></div>
+    <div><button data-set="en">EN</button>/<button data-set="de">DE</button><button id="theme" type="button"></button></div>
   </header>
 
   <main>
@@ -59,6 +67,16 @@ function setLang(lang) {
   try { localStorage.setItem('lang', lang); } catch {}
 }
 document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => setLang(b.dataset.set));
+
+const themeBtn = document.getElementById('theme');
+function labelTheme() { themeBtn.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light' : 'Dark'; }
+themeBtn.onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('theme', next); } catch {}
+  labelTheme();
+};
+labelTheme();
 
 let saved;
 try { saved = localStorage.getItem('lang'); } catch {}
